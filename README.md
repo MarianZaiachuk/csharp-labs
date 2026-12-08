@@ -9,3 +9,4 @@
 | 3 | Абстрактні класи та інтерполяція даних | [Lab03_Interpolation](Lab03_Interpolation/README.md) |
 | 4 | Інтерфейси та чисельне інтегрування | [Lab04_NumericalIntegration](Lab04_NumericalIntegration/README.md) |
 | 5 | Колекції, узагальнення, делегати, lambda та LINQ | [Lab05_StudentRegistry](Lab05_StudentRegistry/README.md) |
+| 6 | Події та система сповіщень | [Lab06_EventsNotifications](Lab06_EventsNotifications/README.md) |
