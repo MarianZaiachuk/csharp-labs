@@ -56,6 +56,21 @@ public class StudentRegistryTests
     }
 
     [Fact]
+    public void CustomDelegates_StudentComparisonAndStudentFilter_WorkCorrectly()
+    {
+        var group = CreateSampleGroup();
+
+        StudentComparison compareByName = group.GetComparison("name");
+        var list = new List<Student>(group.GetAll());
+        list.Sort((a, b) => compareByName(a, b));
+        Assert.Equal("Бондар Максим", list[0].Name);
+
+        StudentFilter age19Filter = student => student.Age == 19;
+        IReadOnlyList<Student> filtered = group.Filter(age19Filter);
+        Assert.Equal(2, filtered.Count);
+    }
+
+    [Fact]
     public void Sort_OnEmptyCollection_ReturnsEmptyWithoutError()
     {
         var emptyGroup = new StudentGroup("КН-00");

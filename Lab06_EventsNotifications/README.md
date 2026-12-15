@@ -1,13 +1,13 @@
 # Лабораторна робота №6. Події та система сповіщень
 
 ## Мета роботи
-Реалізувати модель `publisher–subscriber` на основі CLR-подій (`EventHandler<MarksChangedEventArgs>`), відокремивши факт зміни оцінок студента від реакцій незалежних підписників (`DeanOfficeNotifier` та `Logger`) із відображенням журналу в WPF через прив'язку даних.
+Реалізувати модель `publisher–subscriber` на основі CLR-подій та власного делегата `MarksChangedHandler`, відокремивши факт зміни оцінок студента від реакцій незалежних підписників (`DeanOfficeNotifier` із правилом `WarningRule` та `Logger`) із відображенням журналу в WPF через прив'язку даних.
 
 ## Архітектура та поділ відповідальності
 - `NotificationsApp/Models/`:
   - `MarksChangedEventArgs` (`: EventArgs`) — передає `StudentId`, `StudentName`, `PreviousAverage`, `NewAverage`, `MarksCount`, `ActionDescription`, `OccurredAt`;
-  - `Student` (видавець) — містить подію `public event EventHandler<MarksChangedEventArgs>? MarksChanged` і метод `OnMarksChanged(...)`. Подія генерується **лише після фактичної зміни оцінок** (`AddMark`, `UpdateMark`, `ReplaceMarks`, `ClearMarks`). Клас `Student` нічого не знає про деканат чи журналювання;
-  - `DeanOfficeNotifier` (підписник 1) — формує текстове попередження без реальної відправки листів, лише коли у студента є оцінки (`MarksCount > 0`) і `NewAverage < 3.0`;
+  - `Student` (видавець) — оголошує делегат `MarksChangedHandler`, подію `public event MarksChangedHandler? MarksChanged` і метод `OnMarksChanged(...)`. Подія генерується **лише після фактичної зміни оцінок** (`AddMark`, `UpdateMark`, `ReplaceMarks`, `ClearMarks`). Клас `Student` нічого не знає про деканат чи журналювання;
+  - `DeanOfficeNotifier` (підписник 1) — використовує делегат правила `WarningRule` (за замовчуванням `MarksCount > 0 && NewAverage < 3.0`) і формує текстове попередження без реальної відправки листів;
   - `Logger` (підписник 2) — додає записи `LogEntry` до `ObservableCollection<LogEntry>`.
 - `NotificationsApp/ViewModels/MainViewModel.cs` — надає дані для таблиці студентів, журналу `DataGrid` та списку сповіщень `ListView`, а також незалежне керування підписками (`Subscribe` / `Unsubscribe`).
 - `NotificationsApp.Tests/` — модульні тести (`xUnit`).

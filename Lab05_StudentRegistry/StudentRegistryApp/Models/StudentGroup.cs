@@ -1,15 +1,18 @@
 namespace StudentRegistryApp.Models;
 
+public delegate int StudentComparison(Student first, Student second);
+public delegate bool StudentFilter(Student student);
+
 public sealed class StudentGroup
 {
-    private readonly Dictionary<string, Comparison<Student>> _sorters;
+    private readonly Dictionary<string, StudentComparison> _sorters;
 
     public StudentGroup(string name = "КН-21")
     {
         Name = string.IsNullOrWhiteSpace(name) ? "КН-21" : name.Trim();
         Repository = new Repository<Student>(s => s.Id);
 
-        _sorters = new Dictionary<string, Comparison<Student>>(StringComparer.OrdinalIgnoreCase)
+        _sorters = new Dictionary<string, StudentComparison>(StringComparer.OrdinalIgnoreCase)
         {
             ["name"] = CompareByName,
             ["age"] = (a, b) =>
@@ -44,10 +47,10 @@ public sealed class StudentGroup
 
     public IReadOnlyList<Student> GetAll() => Repository.GetAll();
 
-    public Comparison<Student> GetComparison(string sortKey)
+    public StudentComparison GetComparison(string sortKey)
     {
         if (string.IsNullOrWhiteSpace(sortKey) ||
-            !_sorters.TryGetValue(sortKey.Trim(), out Comparison<Student>? comparison))
+            !_sorters.TryGetValue(sortKey.Trim(), out StudentComparison? comparison))
         {
             throw new ArgumentException($"Невідома команда сортування: '{sortKey}'. Доступні: name, age, mass, mark.");
         }
@@ -57,7 +60,7 @@ public sealed class StudentGroup
 
     public IReadOnlyList<Student> Sort(string sortKey, bool descending = false)
     {
-        Comparison<Student> comparison = GetComparison(sortKey);
+        StudentComparison comparison = GetComparison(sortKey);
         var copy = new List<Student>(Repository.GetAll());
 
         copy.Sort((a, b) =>
@@ -81,6 +84,12 @@ public sealed class StudentGroup
             .Where(s => s.Name.Contains(needle, StringComparison.CurrentCultureIgnoreCase))
             .OrderBy(s => s.Name, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
+    }
+
+    public IReadOnlyList<Student> Filter(StudentFilter filter)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        return Repository.GetAll().Where(s => filter(s)).ToList();
     }
 
     public IReadOnlyList<Student> FilterByMinAverage(double minAverage) =>

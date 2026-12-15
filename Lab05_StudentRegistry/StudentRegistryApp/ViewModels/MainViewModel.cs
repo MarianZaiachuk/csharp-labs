@@ -272,10 +272,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
         string key = (parameter as string) ?? SortCommandText;
         try
         {
-            Comparison<Student> comparison = _group.GetComparison(key);
+            StudentComparison comparison = _group.GetComparison(key);
             if (StudentsView is ListCollectionView listView)
             {
-                listView.CustomSort = Comparer<Student>.Create(comparison);
+                listView.CustomSort = Comparer<Student>.Create((a, b) => comparison(a, b));
             }
 
             SortCommandText = key.Trim().ToLowerInvariant();

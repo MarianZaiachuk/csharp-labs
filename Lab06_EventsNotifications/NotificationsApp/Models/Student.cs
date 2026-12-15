@@ -4,6 +4,8 @@ using System.Runtime.CompilerServices;
 
 namespace NotificationsApp.Models;
 
+public delegate void MarksChangedHandler(object? sender, MarksChangedEventArgs e);
+
 public class Student : INotifyPropertyChanged
 {
     public const int MinMark = 1;
@@ -37,7 +39,7 @@ public class Student : INotifyPropertyChanged
         }
     }
 
-    public event EventHandler<MarksChangedEventArgs>? MarksChanged;
+    public event MarksChangedHandler? MarksChanged;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

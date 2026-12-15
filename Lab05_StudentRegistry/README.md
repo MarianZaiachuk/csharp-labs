@@ -1,13 +1,13 @@
 # Лабораторна робота №5. Колекції, узагальнення, делегати, lambda та LINQ
 
 ## Мета роботи
-Створити WPF-застосунок для обліку студентів групи на основі узагальненого репозиторію `Repository<T>`, делегатів `Comparison<Student>`, лямбда-виразів, LINQ, `ObservableCollection<T>`, `ICollectionView` та серіалізації в JSON через `System.Text.Json`.
+Створити WPF-застосунок для обліку студентів групи на основі узагальненого репозиторію `Repository<T>`, власних делегатів `StudentComparison` і `StudentFilter`, лямбда-виразів, LINQ, `ObservableCollection<T>`, `ICollectionView` та серіалізації в JSON через `System.Text.Json`.
 
 ## Архітектура та використані засоби C#
 - `StudentRegistryApp/Models/`:
   - `Student` — модель запису (`Id`, `Name`, `Age`, `Mass`, `Marks`, обчислюваний `AverageMark`);
   - `Repository<T>` — узагальнений репозиторій на основі `List<T>` та `Dictionary<int, T>` із методами `Add`, `Update`, `Remove`, `GetById`, `Find`, `GetAll`;
-  - `StudentGroup` — зберігає назву групи та `Repository<Student>`, містить `Dictionary<string, Comparison<Student>>` з `StringComparer.OrdinalIgnoreCase` для сортування (`name`, `age`, `mass`, `mark`) без перевантаження `+`/`-`, а також LINQ-методи (`Where`, `OrderBy`, `Select`, `GroupBy`);
+  - `StudentGroup` — зберігає назву групи та `Repository<Student>`, оголошує делегати `StudentComparison` і `StudentFilter`, містить `Dictionary<string, StudentComparison>` з `StringComparer.OrdinalIgnoreCase` для сортування (`name`, `age`, `mass`, `mark`) без перевантаження `+`/`-`, а також LINQ-методи (`Where`, `OrderBy`, `Select`, `GroupBy`);
   - `StudentJsonStorage` — збереження та завантаження у JSON з перевіркою `HashSet<int>` на дублікати `Id` та явною обробкою відсутнього, порожнього чи пошкодженого файлу.
 - `StudentRegistryApp/ViewModels/MainViewModel.cs` — використовує `ObservableCollection<Student>`, `ICollectionView` (`CollectionViewSource.GetDefaultView`) для фільтрації та сортування в одному `DataGrid` і команди `ICommand`.
 - `StudentRegistryApp.Tests/` — модульні тести (`xUnit`).

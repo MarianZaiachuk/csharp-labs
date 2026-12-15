@@ -2,15 +2,21 @@ using System.Collections.ObjectModel;
 
 namespace NotificationsApp.Models;
 
+public delegate bool WarningRule(MarksChangedEventArgs e);
+
 public sealed class DeanOfficeNotifier
 {
     public const double WarningThreshold = 3.0;
 
     private readonly HashSet<Student> _subscribedStudents = [];
+    private readonly WarningRule _warningRule;
 
-    public DeanOfficeNotifier(ObservableCollection<LogEntry>? warnings = null)
+    public DeanOfficeNotifier(
+        ObservableCollection<LogEntry>? warnings = null,
+        WarningRule? warningRule = null)
     {
         Warnings = warnings ?? [];
+        _warningRule = warningRule ?? (e => e.MarksCount > 0 && e.NewAverage < WarningThreshold);
     }
 
     public ObservableCollection<LogEntry> Warnings { get; }
@@ -41,7 +47,7 @@ public sealed class DeanOfficeNotifier
 
     private void HandleMarksChanged(object? sender, MarksChangedEventArgs e)
     {
-        if (e.MarksCount == 0 || e.NewAverage >= WarningThreshold)
+        if (!_warningRule(e))
         {
             return;
         }

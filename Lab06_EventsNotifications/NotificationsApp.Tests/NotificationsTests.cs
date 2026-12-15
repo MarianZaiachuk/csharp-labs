@@ -127,4 +127,31 @@ public class NotificationsTests
         Assert.Equal(0, eventCount);
         Assert.Single(student.Marks);
     }
+
+    [Fact]
+    public void CustomDelegates_MarksChangedHandlerAndWarningRule_WorkCorrectly()
+    {
+        var student = new Student(7, "Сидоренко Павло", [4]);
+        int calls = 0;
+        MarksChangedHandler directHandler = (_, e) =>
+        {
+            if (e.StudentId == 7) calls++;
+        };
+
+        WarningRule strictRule = e => e.MarksCount > 0 && e.NewAverage < 4.0;
+        var strictDean = new DeanOfficeNotifier(warningRule: strictRule);
+
+        student.MarksChanged += directHandler;
+        strictDean.Subscribe(student);
+
+        student.AddMark(3);
+
+        Assert.Equal(1, calls);
+        Assert.Single(strictDean.Warnings);
+
+        student.MarksChanged -= directHandler;
+        student.AddMark(2);
+        Assert.Equal(1, calls);
+        Assert.Equal(2, strictDean.Warnings.Count);
+    }
 }
