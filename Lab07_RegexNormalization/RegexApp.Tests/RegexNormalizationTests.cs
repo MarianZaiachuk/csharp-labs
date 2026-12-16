@@ -62,4 +62,61 @@ public sealed class RegexNormalizationTests
         Assert.Equal("From 01-May to 10-Jun", record.NormalizedLine);
         Assert.Equal("01-May, 10-Jun", record.NormalizedDate);
     }
+
+    [Theory]
+    [InlineData("Invoice dated 15-@eptember", "Invoice dated 15-Sep", "15-Sep")]
+    [InlineData("Delivery @eptember 5", "Delivery 05-Sep", "05-Sep")]
+    [InlineData("Deadline is 12-@eptember!", "Deadline is 12-Sep!", "12-Sep")]
+    [InlineData("Report 0ctober 12", "Report 12-Oct", "12-Oct")]
+    [InlineData("Start J@nuary 3", "Start 03-Jan", "03-Jan")]
+    [InlineData("Meeting M@rch 8", "Meeting 08-Mar", "08-Mar")]
+    [InlineData("Typo Septamber 9", "Typo 09-Sep", "09-Sep")]
+    [InlineData("Missing letter Septmber 4", "Missing letter 04-Sep", "04-Sep")]
+    public void ProcessLine_CorruptedMonth_CorrectsAndNormalizes(
+        string input,
+        string expectedLine,
+        string expectedDate)
+    {
+        NormalizedRecord record = _normalizer.ProcessLine(1, input);
+
+        Assert.True(record.IsNormalized);
+        Assert.Equal(expectedLine, record.NormalizedLine);
+        Assert.Equal(expectedDate, record.NormalizedDate);
+        Assert.Contains("виправлено", record.Status);
+    }
+
+    [Theory]
+    [InlineData("Two typos 12-@@ptember")]
+    [InlineData("Double prefix @@eptember 5")]
+    [InlineData("Email user@eptember 5")]
+    [InlineData("Suffix glued 12-@eptemberX")]
+    [InlineData("Match 12 items")]
+    [InlineData("Invalid calendar 31-@eptember")]
+    public void ProcessLine_OverCorruptedGluedOrRegularWord_KeepsUnchanged(string input)
+    {
+        NormalizedRecord record = _normalizer.ProcessLine(1, input);
+
+        Assert.False(record.IsNormalized);
+        Assert.Equal(input, record.NormalizedLine);
+        Assert.Equal("—", record.NormalizedDate);
+    }
+
+    [Fact]
+    public void MonthNormalizer_DistinguishesExactCorrectedAndRejected()
+    {
+        var monthNormalizer = new MonthNormalizer();
+
+        Assert.True(monthNormalizer.TryNormalize("September", out int exactNum, out string exactAbbr, out bool exactCorrected));
+        Assert.Equal(9, exactNum);
+        Assert.Equal("Sep", exactAbbr);
+        Assert.False(exactCorrected);
+
+        Assert.True(monthNormalizer.TryNormalize("@eptember", out int corrNum, out string corrAbbr, out bool wasCorrected));
+        Assert.Equal(9, corrNum);
+        Assert.Equal("Sep", corrAbbr);
+        Assert.True(wasCorrected);
+
+        Assert.False(monthNormalizer.TryNormalize("Match", out _, out _, out _));
+        Assert.False(monthNormalizer.TryNormalize("@@ptember", out _, out _, out _));
+    }
 }

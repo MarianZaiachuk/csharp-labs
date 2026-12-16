@@ -44,6 +44,7 @@ public sealed class TextDateNormalizer
         var normalizedDates = new List<string>();
         var extractedDays = new List<string>();
         var extractedMonths = new List<string>();
+        var corrections = new List<string>();
         string failureStatus = string.Empty;
 
         string normalizedLine = _matcher.ReplaceMatches(line, match =>
@@ -51,7 +52,7 @@ public sealed class TextDateNormalizer
             string rawDay = match.Groups["day"].Value;
             string rawMonth = match.Groups["month"].Value;
 
-            if (!_monthNormalizer.TryNormalize(rawMonth, out _, out string monthAbbr))
+            if (!_monthNormalizer.TryNormalize(rawMonth, out _, out string monthAbbr, out bool wasCorrected))
             {
                 if (string.IsNullOrEmpty(failureStatus))
                 {
@@ -69,6 +70,11 @@ public sealed class TextDateNormalizer
                 return match.Value;
             }
 
+            if (wasCorrected)
+            {
+                corrections.Add($"{rawMonth} → {monthAbbr}");
+            }
+
             extractedDays.Add(dayNum.ToString("00"));
             extractedMonths.Add(monthAbbr);
             normalizedDates.Add(formatted);
@@ -76,9 +82,26 @@ public sealed class TextDateNormalizer
         });
 
         bool anyNormalized = normalizedDates.Count > 0;
-        string status = anyNormalized
-            ? (string.IsNullOrEmpty(failureStatus) ? "Нормалізовано" : $"Частково ({failureStatus})")
-            : failureStatus;
+        string status;
+        if (anyNormalized)
+        {
+            if (!string.IsNullOrEmpty(failureStatus))
+            {
+                status = $"Частково ({failureStatus})";
+            }
+            else if (corrections.Count > 0)
+            {
+                status = $"Нормалізовано (виправлено: {string.Join(", ", corrections)})";
+            }
+            else
+            {
+                status = "Нормалізовано";
+            }
+        }
+        else
+        {
+            status = failureStatus;
+        }
 
         return new NormalizedRecord
         {

@@ -13,6 +13,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         "Contract signed 12-Jan\r\n" +
         "Deadline: January 5\r\n" +
         "Meeting moved to 05.Feb\r\n" +
+        "Invoice dated 15-@eptember and @eptember 5\r\n" +
+        "Budget review: 0ctober 12\r\n" +
         "Invalid leap/month day: 31-Feb\r\n" +
         "Audit on May, 9 and report 16_July\r\n" +
         "Glued typo token: Julyfiyfuy16\r\n" +
